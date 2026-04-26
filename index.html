@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Caça-Palavras</title>
+
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+    background: #f0f0f0;
+  }
+
+  #menu {
+    margin-top: 100px;
+  }
+
+  #game {
+    display: none;
+  }
+
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(10, 35px);
+    gap: 5px;
+    justify-content: center;
+    margin: 20px;
+  }
+
+  .cell {
+    width: 35px;
+    height: 35px;
+    background: white;
+    border: 1px solid #ccc;
+    line-height: 35px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .selected {
+    background: yellow;
+  }
+
+  .found {
+    background: lightgreen;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+  <h1>🔎 Caça-Palavras</h1>
+  <button onclick="startGame()">Começar</button>
+</div>
+
+<div id="game">
+  <h2>Encontre as palavras:</h2>
+  <p id="wordList"></p>
+  <div id="grid"></div>
+  <p id="status"></p>
+</div>
+
+<script>
+const words = ["CARRO", "CASA", "SOL", "GATO"];
+const size = 10;
+let grid = [];
+let selected = [];
+let foundWords = [];
+
+function startGame(){
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("game").style.display = "block";
+
+  generateGrid();
+  placeWords();
+  fillRandom();
+  drawGrid();
+
+  document.getElementById("wordList").textContent = words.join(", ");
+}
+
+function generateGrid(){
+  grid = [];
+  for(let i=0;i<size;i++){
+    grid[i] = [];
+    for(let j=0;j<size;j++){
+      grid[i][j] = "";
+    }
+  }
+}
+
+function placeWords(){
+  words.forEach(word => {
+    let row = Math.floor(Math.random()*size);
+    let col = Math.floor(Math.random()*(size-word.length));
+
+    for(let i=0;i<word.length;i++){
+      grid[row][col+i] = word[i];
+    }
+  });
+}
+
+function fillRandom(){
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for(let i=0;i<size;i++){
+    for(let j=0;j<size;j++){
+      if(grid[i][j] === ""){
+        grid[i][j] = letters[Math.floor(Math.random()*letters.length)];
+      }
+    }
+  }
+}
+
+function drawGrid(){
+  const gridDiv = document.getElementById("grid");
+  gridDiv.innerHTML = "";
+
+  grid.forEach((row, i) => {
+    row.forEach((letter, j) => {
+      let div = document.createElement("div");
+      div.classList.add("cell");
+      div.textContent = letter;
+
+      div.onclick = () => selectLetter(div, i, j);
+
+      gridDiv.appendChild(div);
+    });
+  });
+}
+
+function selectLetter(div, i, j){
+  div.classList.toggle("selected");
+
+  let letter = grid[i][j];
+  selected.push(letter);
+
+  let current = selected.join("");
+
+  words.forEach(word => {
+    if(current === word && !foundWords.includes(word)){
+      foundWords.push(word);
+      document.getElementById("status").textContent = "Você encontrou: " + word;
+
+      document.querySelectorAll(".selected").forEach(c => {
+        c.classList.add("found");
+        c.classList.remove("selected");
+      });
+
+      selected = [];
+
+      if(foundWords.length === words.length){
+        setTimeout(()=>{
+          alert("🏆 Você venceu o jogo!");
+          location.reload();
+        },500);
+      }
+    }
+  });
+}
+</script>
+
+</body>
+</html
